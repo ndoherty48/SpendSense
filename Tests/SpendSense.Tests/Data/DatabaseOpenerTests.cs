@@ -215,6 +215,45 @@ public sealed class DatabaseOpenerTests : IDisposable
     }
 
     [Fact]
+    public async Task Starting_fresh_keeps_the_backup_that_is_about_to_be_restored()
+    {
+        // The recovery screen picks a backup, then starts fresh, then restores it: the pick must survive the middle step.
+        await CreatePlaintextDatabase("Old backup");
+        var picked = Path.Join(files.CacheDirectory, "imports", "SpendSense-backup-2026-10-01-1200.db");
+        Directory.CreateDirectory(Path.GetDirectoryName(picked)!);
+        SqliteConnection.ClearAllPools();
+        File.Copy(DatabasePath, picked);
+
+        await Opener.StartFresh();
+
+        Assert.True(File.Exists(picked));
+    }
+
+    [Fact]
+    public async Task Copies_of_picked_files_are_deleted_on_the_next_launch()
+    {
+        // The app's own copy, and the one MAUI's picker makes on Android: cache/<fixed name>/<guid>/<file>.
+        string[] copies =
+        [
+            Path.Join(files.CacheDirectory, "imports", "old.db"),
+            Path.Join(files.CacheDirectory, "2203693cc04e0be7f4f024d5f9499e13", "daf63c451e3746dd8ca9aeb04779d17e", "old.db")
+        ];
+        foreach (var copy in copies)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            await File.WriteAllTextAsync(copy, "picked", Ct);
+        }
+        var unrelated = Path.Join(files.CacheDirectory, "webview", "keep");
+        Directory.CreateDirectory(Path.GetDirectoryName(unrelated)!);
+        await File.WriteAllTextAsync(unrelated, "keep", Ct);
+
+        Assert.Equal(DatabaseState.Ready, await Opener.Open());
+
+        Assert.All(copies, copy => Assert.False(File.Exists(copy)));
+        Assert.True(File.Exists(unrelated));
+    }
+
+    [Fact]
     public async Task Data_migrated_by_a_newer_version_is_left_untouched()
     {
         await Opener.Open();

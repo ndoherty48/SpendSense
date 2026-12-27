@@ -37,7 +37,14 @@ public class DatabaseOpener(ISecretStore secrets, IFileSystem fileSystem, Databa
     /// </summary>
     public static string LockedKeyName(string stamp) => $"{DeviceKeyName}.locked-{stamp}";
 
+    /// <summary>Opens the database at launch, and clears up copies of the user's data left in the caches.</summary>
     public async Task<DatabaseState> Open()
+    {
+        PickedFiles.DeleteAll(fileSystem);
+        return await OpenDatabase();
+    }
+
+    async Task<DatabaseState> OpenDatabase()
     {
         var path = DatabasePaths.Database(fileSystem);
         Directory.CreateDirectory(DatabasePaths.Folder(fileSystem));
@@ -117,15 +124,16 @@ public class DatabaseOpener(ISecretStore secrets, IFileSystem fileSystem, Databa
         await secrets.Remove(DeviceKeyName);
         key.Unload();
 
-        if (await Open() != DatabaseState.Ready)
+        // Not Open: the recovery screen starts fresh part-way through a restore, which still needs the picked file.
+        if (await OpenDatabase() != DatabaseState.Ready)
             throw new InvalidOperationException("A new database couldn't be created.");
         return locked;
     }
 
     /// <summary>
     /// Data from before encryption besides the database itself (ADR 0005 decision 3): plaintext safety copies are
-    /// encrypted in place, and plaintext databases left in the export and import caches are deleted. Cheap once
-    /// there are none, so it runs on every launch.
+    /// encrypted in place, and plaintext databases left in the export cache are deleted. Cheap once there are none,
+    /// so it runs on every launch.
     /// </summary>
     void EncryptLeftovers()
     {
@@ -136,11 +144,10 @@ public class DatabaseOpener(ISecretStore secrets, IFileSystem fileSystem, Databa
                 SqliteCipher.EncryptInPlace(copy, key.Value, wal: false);
         }
 
-        foreach (var cache in new[] { "exports", "imports" }.Select(name => Path.Join(fileSystem.CacheDirectory, name)))
+        var exports = Path.Join(fileSystem.CacheDirectory, "exports");
+        if (Directory.Exists(exports))
         {
-            if (!Directory.Exists(cache))
-                continue;
-            foreach (var file in Directory.GetFiles(cache).Where(SqliteCipher.IsPlaintext))
+            foreach (var file in Directory.GetFiles(exports).Where(SqliteCipher.IsPlaintext))
                 File.Delete(file);
         }
     }
