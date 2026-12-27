@@ -73,8 +73,9 @@ which the next launch converts again. The other order could lose the key to an e
 
 The conversion runs in one rollback-journal transaction, so it is as crash-safe as any SQLite write. The safety
 copies ADR 0003 keeps under `AppData/SpendSense/Backups` are encrypted the same way, and plaintext databases in
-the export and import caches are deleted. That sweep runs on every launch, so a conversion interrupted after the
-database but before its copies still finishes. Plaintext blocks that the flash storage already wrote elsewhere can't be scrubbed by an app.
+the export cache are deleted. That sweep runs on every launch, so a conversion interrupted after the database but
+before its copies still finishes. Copies of picked backups (`PickedFiles`: the app's own, and the one MAUI's Android
+picker leaves in the cache) are deleted after each restore and at launch. Plaintext blocks that the flash storage already wrote elsewhere can't be scrubbed by an app.
 
 ### 4. A missing key has a recovery screen, not a crash
 

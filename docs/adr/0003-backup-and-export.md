@@ -63,8 +63,9 @@ the earlier column positions keep working.
 
 Preferences shows when the last backup was made. The dashboard shows a dismissible prompt when there are
 transactions and no backup in the last 30 days (or ever). "Not now" snoozes it for 30 days. "Backed up" is
-recorded when the share sheet closes after a backup. The app can't tell whether the user actually saved
-the file, so this is a best effort.
+recorded once the user picks where to send the backup in the share sheet; on Android, closing the sheet without
+picking anything doesn't count. iOS and Windows don't report that through MAUI, so there opening the sheet is
+enough. The app can't tell whether the chosen app actually saved the file, so this is a best effort.
 
 ## Consequences
 

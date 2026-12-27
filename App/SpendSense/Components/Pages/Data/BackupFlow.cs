@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 using MudBlazor;
 
+using SpendSense.Common.Data;
 using SpendSense.Common.Services;
 
 namespace SpendSense.Components.Pages.Data;
@@ -31,8 +32,9 @@ public class BackupFlow(BackupService backups, IFileExchange files, IDialogServi
             }
 
             var path = await backups.CreateBackup();
-            await files.Share(path, "Save your SpendSense backup");
-            // The sheet can't tell us whether it was saved; closing it counts as backed up.
+            if (!await files.Share(path, "Save your SpendSense backup"))
+                return false;
+            // We can't tell whether the chosen app really saved it; choosing one counts as backed up.
             backups.MarkBackedUp();
             return true;
         }
@@ -47,8 +49,7 @@ public class BackupFlow(BackupService backups, IFileExchange files, IDialogServi
     {
         try
         {
-            await files.Share(await backups.ExportTransactionsCsv(), "Export transactions");
-            return true;
+            return await files.Share(await backups.ExportTransactionsCsv(), "Export transactions");
         }
         catch (Exception ex)
         {
@@ -77,6 +78,18 @@ public class BackupFlow(BackupService backups, IFileExchange files, IDialogServi
         if (path is null)
             return false;
 
+        try
+        {
+            return await RestoreFrom(path, beforeRestore);
+        }
+        finally
+        {
+            PickedFiles.Delete(path);
+        }
+    }
+
+    async Task<bool> RestoreFrom(string path, Func<Task>? beforeRestore)
+    {
         BackupInfo info;
         try
         {

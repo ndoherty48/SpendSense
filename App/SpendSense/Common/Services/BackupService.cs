@@ -83,7 +83,7 @@ public class BackupService(SpendSenseDbContext db, IFileSystem fileSystem, Setti
         return path;
     }
 
-    /// <summary>Recorded once the share sheet closes after a backup.</summary>
+    /// <summary>Recorded once a backup has been handed over in the share sheet.</summary>
     public void MarkBackedUp(DateTime? when = null) => settings.LastBackupAt = when ?? DateTime.Now;
 
     /// <summary>Writes every transaction to a CSV file and returns its path.</summary>

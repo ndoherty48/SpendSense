@@ -33,7 +33,12 @@ public static class MauiProgram
 		builder.Services.AddSingleton(FileSystem.Current);
 		builder.Services.AddSingleton(Share.Default);
 		builder.Services.AddSingleton(FilePicker.Default);
+#if ANDROID
+		// MAUI's share returns as soon as the sheet opens on Android; this one waits for the user's choice.
+		builder.Services.AddSingleton<IFileExchange, SpendSense.Platforms.Android.AndroidFileExchange>();
+#else
 		builder.Services.AddSingleton<IFileExchange, MauiFileExchange>();
+#endif
 		builder.Services.AddSingleton(Clipboard.Default);
 #if WINDOWS
 		// Unpackaged, so SecureStorage has no package identity to use (ADR 0005).

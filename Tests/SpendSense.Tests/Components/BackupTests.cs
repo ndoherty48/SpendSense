@@ -62,6 +62,21 @@ public class BackupTests : ComponentTest
     }
 
     [Fact]
+    public async Task Closing_the_share_sheet_without_saving_isnt_a_backup()
+    {
+        await AddTransaction(TransactionTypeEnum.Expense, 10, accountId: 1);
+        FileExchange.CancelShare = true;
+        var page = Render<Settings>();
+
+        await Row(page, "Back up now").ClickAsync(new());
+
+        Assert.Single(FileExchange.Shared);
+        Assert.Null(Settings.LastBackupAt);
+        Assert.Equal("Never backed up", Row(page, "Back up now").QuerySelector(".subtitle")?.TextContent);
+        Assert.True(await Backups.NeedsReminder());
+    }
+
+    [Fact]
     public async Task Export_shares_a_csv_file()
     {
         await AddTransaction(TransactionTypeEnum.Expense, 10, accountId: 1, description: "Coffee");
@@ -91,11 +106,15 @@ public class BackupTests : ComponentTest
     {
         FileExchange.NextPick = Files.PathFor("photo.jpg");
         await File.WriteAllTextAsync(FileExchange.NextPick, "not a database", Xunit.TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(FileExchange.NextPick + "-wal", "", Xunit.TestContext.Current.CancellationToken);
         var page = Render<Settings>();
 
         await Row(page, "Restore from backup").ClickAsync(new());
 
         Assert.Contains("This file isn't a SpendSense backup.", SnackbarMessages);
+        // The app's copy of the picked file, and what SQLite leaves beside one it has opened.
+        Assert.False(File.Exists(FileExchange.NextPick));
+        Assert.False(File.Exists(FileExchange.NextPick + "-wal"));
     }
 
     [Fact]
@@ -124,6 +143,7 @@ public class BackupTests : ComponentTest
         Assert.Equal(["In the backup"], await Db.Transactions.Select(t => t.Description).ToListAsync(ct));
         var navigation = Services.GetRequiredService<NavigationManager>();
         Assert.Equal(navigation.BaseUri, navigation.Uri);
+        Assert.False(File.Exists(backup)); // the app's copy of the picked file
     }
 
     [Fact]

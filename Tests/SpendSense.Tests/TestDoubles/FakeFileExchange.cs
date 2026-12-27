@@ -10,10 +10,13 @@ public sealed class FakeFileExchange : IFileExchange
     /// <summary>The path the next pick returns; null means the user cancelled.</summary>
     public string? NextPick { get; set; }
 
-    public Task Share(string path, string title)
+    /// <summary>True to close the share sheet without choosing anything.</summary>
+    public bool CancelShare { get; set; }
+
+    public Task<bool> Share(string path, string title)
     {
         Shared.Add((path, title));
-        return Task.CompletedTask;
+        return Task.FromResult(!CancelShare);
     }
 
     public Task<string?> Pick(string title) => Task.FromResult(NextPick);
