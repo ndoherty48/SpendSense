@@ -23,4 +23,15 @@ public static class ChartTheme
     public static string[] Palette(bool dark) => dark ? Dark : Light;
 
     public static ChartOptions Options(bool dark) => new() { ChartPalette = Palette(dark) };
+
+    /// <summary>Line chart over <paramref name="points"/> months, with round axis steps.</summary>
+    public static LineChartOptions Line(bool dark, int points) =>
+        new() { ChartPalette = Palette(dark), YAxisTicks = 0, XAxisLabelInterval = LabelInterval(points) };
+
+    /// <summary>One stacked bar per month over <paramref name="points"/> months, with round axis steps.</summary>
+    public static StackedBarChartOptions StackedBar(bool dark, int points) =>
+        new() { ChartPalette = Palette(dark), YAxisTicks = 0, XAxisLabelInterval = LabelInterval(points) };
+
+    /// <summary>A phone fits about six "Jul 26" labels side by side.</summary>
+    static int LabelInterval(int points) => (int)Math.Ceiling(points / 6.0);
 }

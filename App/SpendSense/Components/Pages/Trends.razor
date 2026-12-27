@@ -24,7 +24,7 @@
 {
     <SectionHeader Title="Total spending" />
     <div class="card">
-        <MudChart ChartType="ChartType.Line" ChartSeries="@totalSeries" ChartLabels="@monthLabels" ChartOptions="ChartTheme.Options(Theme.ResolvedDark)" Width="100%" Height="300px" T="double" />
+        <MudChart ChartType="ChartType.Line" ChartSeries="@totalSeries" ChartLabels="@monthLabels" ChartOptions="ChartTheme.Line(Theme.ResolvedDark, monthLabels.Length)" Width="100%" Height="300px" MatchBoundsToSize="true" T="double" />
     </div>
 }
 
@@ -32,7 +32,8 @@
 {
     <SectionHeader Title="Spending by category" />
     <div class="card">
-        <MudChart ChartType="ChartType.Bar" ChartSeries="@categorySeries" ChartLabels="@monthLabels" ChartOptions="ChartTheme.Options(Theme.ResolvedDark)" Width="100%" Height="300px" T="double" />
+        @* Stacked: a phone has no room for a bar per category side by side in each month. *@
+        <MudChart ChartType="ChartType.StackedBar" ChartSeries="@categorySeries" ChartLabels="@monthLabels" ChartOptions="ChartTheme.StackedBar(Theme.ResolvedDark, monthLabels.Length)" Width="100%" Height="300px" MatchBoundsToSize="true" T="double" />
     </div>
 }
 

@@ -1,8 +1,8 @@
-/* Phone: centred above the pill, overlapping its top edge. */
+/* Phone: centred above the pill, overlapping its top edge but clear of the middle tab's icon. */
 .fab {
     position: fixed;
     left: 50%;
-    bottom: calc(var(--ss-nav-gap) + var(--ss-nav-height) - 16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--ss-nav-gap) + var(--ss-nav-height) - 8px + env(safe-area-inset-bottom, 0px));
     z-index: 20;
     display: inline-flex;
     align-items: center;
