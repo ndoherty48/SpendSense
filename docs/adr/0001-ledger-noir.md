@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-30
+- Amended by: [ADR 0006](0006-wide-and-folded-layouts.md) (side rail from 600px, add button in the rail, two panes)
 
 ## Context
 
@@ -47,6 +48,7 @@ frequency/day-of-month/active).
 - Categories, Currencies and Preferences live under a `/more` hub.
 - Below 768px: floating pill bar plus FAB. At or above 768px: a slim left rail and a centred
   `--ss-content-max` column (Mac Catalyst, Windows, iPad, landscape).
+  Superseded by [ADR 0006](0006-wide-and-folded-layouts.md): the rail starts at 600px and holds the add button.
 - Recurring transactions stay a separate entity with their own pages. Merging them into the transaction
   form behind a "Repeats" toggle is a data-model change and is out of scope.
 
