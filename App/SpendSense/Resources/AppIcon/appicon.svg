@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+    <!-- Keep the background transparent: Android's themed icons tint this drawing by its alpha, so an opaque
+         background turns the whole icon into a blank tile. The background colour is MauiIcon's Color in the csproj.
+         Drawn on the 108-unit adaptive icon canvas, inside its 66-unit safe circle. -->
+    <defs>
+        <!-- Gap where the rings pass behind the S and the arrow. -->
+        <mask id="rings" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+            <rect width="108" height="108" fill="#fff"/>
+            <path d="M29.2 75L42.2 62L46.2 66L74 38.2" fill="none" stroke="#000" stroke-width="6"/>
+            <path d="M59.2 47.3C57.7 46.3 56 45.7 54 45.7C50.9 45.7 48.4 48 48.4 51C48.4 54.6 51 56 53.7 57.4C56.4 58.8 59 60.2 59 63.8C59 66.8 56.5 69.1 53.4 69.1C52 69.1 50.7 68.8 49.6 68.2" fill="none" stroke="#000" stroke-width="6"/>
+        </mask>
+        <!-- Gap where the arrow passes behind the S. -->
+        <mask id="arrow" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+            <rect width="108" height="108" fill="#fff"/>
+            <path d="M48.4 51C48.4 54.6 51 56 53.7 57.4C56.4 58.8 59 60.2 59 63.8" fill="none" stroke="#000" stroke-width="6"/>
+        </mask>
+    </defs>
+    <g fill="none" stroke="#0B535F" stroke-width="3.2">
+        <g mask="url(#rings)">
+            <circle cx="53.7" cy="57.4" r="16.4"/>
+            <path d="M49.2 47.7A10.7 10.7 0 0 0 44.4 62.8M58.2 67.1A10.7 10.7 0 0 0 63 52"/>
+        </g>
+        <path mask="url(#arrow)" d="M29.2 75L42.2 62L46.2 66L74 38.2"/>
+        <path d="M59.2 47.3C57.7 46.3 56 45.7 54 45.7C50.9 45.7 48.4 48 48.4 51C48.4 54.6 51 56 53.7 57.4C56.4 58.8 59 60.2 59 63.8C59 66.8 56.5 69.1 53.4 69.1C52 69.1 50.7 68.8 49.6 68.2"/>
+    </g>
+    <path fill="#0B535F" d="M78.5 32.8L76.1 43L68.4 35.3Z"/>
+</svg>
